@@ -3,248 +3,492 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ELEMENTAL - Webcam Magic Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIR ARCHER LITE</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap');
-
 *{box-sizing:border-box}
-body{margin:0;background:#050711;color:white;font-family:Inter,Arial;overflow:hidden}
-#stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at center,#171c42,#050711 75%);--ec:#ff783d;--glow:rgba(255,105,50,.35)}
-#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.grid{position:absolute;inset:0;opacity:.13;background-image:linear-gradient(#718bff30 1px,transparent 1px),linear-gradient(90deg,#718bff30 1px,transparent 1px);background-size:58px 58px}
-.top{position:absolute;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.brand{font:700 19px Orbitron;letter-spacing:5px}.brand span{color:#91a2ff}
-.sub{font-size:9px;letter-spacing:3px;color:#8d9abb;margin-top:5px}
-.status{padding:10px 14px;border:1px solid #97b1ff30;border-radius:30px;background:#0a0f21;font-size:11px;color:#b8c5e7}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#66718f;margin-right:8px}
-.dot.live{background:#5dffbf;box-shadow:0 0 10px #5dffbf}
-.layout{position:absolute;inset:90px 28px 28px;display:grid;grid-template-columns:245px 1fr 245px;gap:18px;z-index:2}
-.panel{border:1px solid #97b1ff30;background:#0d1226cc;backdrop-filter:blur(18px);border-radius:20px;padding:18px}
-.panel h3{font:600 10px Orbitron;letter-spacing:2px;color:#aab8e5;margin:0 0 15px}
-.element-list{display:grid;gap:9px}
-.element{width:100%;border:1px solid #a0b4ff20;border-radius:13px;padding:12px;display:flex;align-items:center;gap:11px;background:#ffffff08;color:#dfe6ff;text-align:left;cursor:pointer}
-.element.active{border-color:var(--ec);background:#ffffff15;box-shadow:0 0 18px var(--glow)}
-.eicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:#ffffff12}
-.ename{font:600 11px Orbitron;letter-spacing:1px}
-.edesc{font-size:10px;color:#94a1c4;margin-top:4px}
-.center{position:relative;min-width:0}
-.center-title{position:absolute;top:15px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
-.kicker{font:10px Orbitron;letter-spacing:4px;color:#8998c4}
-.element-name{font:700 clamp(25px,4vw,43px) Orbitron;letter-spacing:5px;margin-top:8px;text-shadow:0 0 30px var(--glow)}
-.core{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:min(31vw,330px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 0 35px var(--glow))}
-.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:0;border:1px solid var(--ec);box-shadow:0 0 30px var(--glow)}
-.core:after{inset:13%;border-style:dashed;opacity:.7;animation:spin 28s linear infinite}
-.core-inner{width:57%;aspect-ratio:1;border-radius:50%;border:1px solid var(--ec);background:radial-gradient(circle at 35% 30%,#ffffff20,#050814 70%);display:grid;place-items:center;box-shadow:0 0 50px var(--glow);font-size:60px;position:relative}
-.core-label{position:absolute;bottom:-39px;font:10px Orbitron;letter-spacing:3px;color:#9eacd4;white-space:nowrap}
-@keyframes spin{to{transform:rotate(360deg)}}
-.right-panel{display:flex;flex-direction:column;gap:14px}
-.cam-wrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:13px;overflow:hidden;background:#070b18}
-#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.cam-label{position:absolute;left:9px;top:9px;font:9px Orbitron;padding:6px;background:#040814aa;border-radius:6px}
-.hand-state{display:flex;justify-content:space-between;font-size:11px;color:#9daaca}
-.hand-state b{color:#fff}
-.start{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(100deg,#657bff,#9b68ff);color:white;font:700 10px Orbitron;letter-spacing:1px;cursor:pointer}
-.hint{font-size:10px;line-height:1.6;color:#8f9bbd}
-.gesture-card{padding:12px;border:1px solid #97b1ff30;border-radius:12px;margin-top:10px}
-.gesture-title{font:600 9px Orbitron;letter-spacing:1.4px;color:#b9c7ed;margin-bottom:6px}
-.gesture-text{font-size:10px;color:#8f9bbd;line-height:1.5}
-.bottom{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:9px;white-space:nowrap}
-.pill{border:1px solid #97b1ff30;border-radius:30px;padding:9px 13px;background:#080d1ecc;font-size:10px;color:#aab8dd}
-.pill strong{color:white}
-#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at center,#222957,#04060f 70%);padding:22px}
-.intro-card{width:min(590px,95vw);text-align:center;padding:40px 34px;border:1px solid #96afff33;border-radius:26px;background:#0a0f22dd}
-.logo{width:72px;height:72px;margin:0 auto 22px;border-radius:22px;display:grid;place-items:center;font-size:34px;background:#687eff30;border:1px solid #96aaff55}
-.intro-card h1{font:800 clamp(30px,7vw,53px) Orbitron;letter-spacing:7px;margin:0}
-.intro-card h1 span{color:#91a2ff}
-.intro-card p{max-width:430px;margin:15px auto 24px;color:#a5b1d0;font-size:13px;line-height:1.7}
-.features{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:25px}
-.features span{font-size:10px;color:#c6d0ef;border:1px solid #97b1ff30;border-radius:20px;padding:8px 11px}
-#launch{width:min(300px,100%);padding:15px}
-.small{font-size:10px;color:#7481a5;margin-top:15px}
-@media(max-width:900px){.layout{grid-template-columns:190px 1fr;inset:82px 14px 18px;gap:12px}.right-panel{display:none}.core{width:min(42vw,300px)}}
-@media(max-width:600px){.layout{grid-template-columns:1fr;inset:78px 12px 12px}.left-panel{position:absolute;left:0;right:0;bottom:8px;padding:10px}.left-panel h3,.edesc{display:none}.element-list{grid-template-columns:repeat(4,1fr);gap:5px}.element{padding:8px 3px;display:grid;justify-items:center;gap:4px}.eicon{width:29px;height:29px}.ename{font-size:8px}.center-title{top:8px}.core{top:48%;width:min(58vw,270px)}.bottom{bottom:115px}.brand{font-size:15px}}
+body{
+ margin:0;overflow:hidden;background:#080e20;color:white;
+ font-family:Arial,sans-serif;
+}
+canvas{display:block;width:100vw;height:100vh}
+#hud{
+ position:fixed;top:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;gap:8px;
+ pointer-events:none;
+}
+.panel{
+ background:#14213bdc;border:1px solid #34527b;
+ padding:10px 16px;border-radius:12px;
+ min-width:90px;text-align:center;
+}
+.panel small{color:#9bb5d6;font-size:11px}
+.panel strong{display:block;color:#63eaff;font-size:23px;margin-top:3px}
+#camera{
+ position:fixed;right:12px;bottom:12px;
+ width:150px;border:2px solid #4bdcff;
+ border-radius:12px;transform:scaleX(-1);
+ opacity:.8;
+}
+#help{
+ position:fixed;bottom:12px;left:12px;
+ background:#14213bdc;border-radius:12px;
+ padding:12px;font-size:12px;line-height:1.7;
+ color:#c6dcf5;
+}
+#screen{
+ position:fixed;inset:0;display:flex;
+ align-items:center;justify-content:center;
+ background:#080e20d9;text-align:center;
+}
+.box{padding:25px;max-width:480px}
+h1{
+ font-size:clamp(42px,8vw,72px);
+ color:#61eaff;margin:0 0 10px;
+ text-shadow:0 0 20px #008cff;
+}
+p{color:#c2d4ed;line-height:1.6}
+button{
+ border:0;border-radius:30px;padding:15px 35px;
+ background:linear-gradient(110deg,#00bce9,#7555ff);
+ color:white;font-size:17px;font-weight:bold;
+ cursor:pointer;margin-top:15px;
+}
+#status{font-size:13px;color:#8cffc3}
+#charge{
+ position:fixed;left:50%;bottom:22px;
+ transform:translateX(-50%);
+ width:150px;height:7px;background:#263c5c;
+ border-radius:10px;overflow:hidden;
+}
+#chargebar{height:100%;width:0;background:#ffd45d}
+@media(max-width:600px){
+ .panel{min-width:65px;padding:8px}
+ .panel strong{font-size:19px}
+ #camera{width:105px}
+ #help{max-width:190px}
+}
 </style>
 </head>
 <body>
-<div id="stage">
-<div class="grid"></div><canvas id="fx"></canvas>
-<header class="top">
-<div><div class="brand">E<span>LEMENTAL</span></div><div class="sub">WEBCAM MAGIC LAB / INTERACTIVE EXPERIENCE</div></div>
-<div class="status"><i class="dot" id="statusDot"></i><span id="statusText">CAMERA OFFLINE</span></div>
-</header>
-<main class="layout">
-<aside class="panel left-panel">
-<h3>SELECT YOUR ELEMENT</h3>
-<div class="element-list">
-<button class="element active" data-el="fire"><span class="eicon">🔥</span><span><div class="ename">FIRE</div><div class="edesc">Flame energy</div></span></button>
-<button class="element" data-el="ice"><span class="eicon">❄️</span><span><div class="ename">ICE</div><div class="edesc">Crystal power</div></span></button>
-<button class="element" data-el="lightning"><span class="eicon">⚡</span><span><div class="ename">LIGHTNING</div><div class="edesc">Electric force</div></span></button>
-<button class="element" data-el="water"><span class="eicon">💧</span><span><div class="ename">WATER</div><div class="edesc">Flow control</div></span></button>
-</div>
-<br><h3>COMBO CONTROLS</h3>
-<div class="gesture-card"><div class="gesture-title">ONE HAND · MOVE</div><div class="gesture-text">Raise your index finger and move it to guide your elemental energy.</div></div>
-<div class="gesture-card"><div class="gesture-title">PINCH · CHARGE</div><div class="gesture-text">Bring thumb and index finger together to gather power.</div></div>
-<div class="gesture-card"><div class="gesture-title">TWO HANDS · RELEASE</div><div class="gesture-text">Pinch with both hands, then move them apart to unleash a burst.</div></div>
-</aside>
-<section class="center">
-<div class="center-title"><div class="kicker">ELEMENTAL CORE / ACTIVE POWER</div><div class="element-name" id="elementName">FIRE</div></div>
-<div class="core" id="core"><div class="core-inner" id="coreIcon">🔥</div><div class="core-label">ENERGY CORE · <span id="powerLabel">STABLE</span></div></div>
-</section>
-<aside class="panel right-panel">
-<h3>LIVE HAND TRACKING</h3>
-<div class="cam-wrap"><video id="video" playsinline autoplay muted></video><div class="cam-label">LIVE CAMERA / MIRRORED</div></div>
-<div class="hand-state"><span>HANDS DETECTED</span><b id="handCount">0 / 2</b></div>
-<div class="hand-state"><span>GESTURE</span><b id="gesture">WAITING</b></div>
-<button class="start" id="startBtn">ACTIVATE CAMERA</button>
-<div class="hint" id="camHint">Allow camera access when your browser asks.</div>
-</aside>
-</main>
-<div class="bottom"><div class="pill">MODE <strong>ALL ELEMENTS</strong></div><div class="pill">CONTROL <strong>DUAL-HAND COMBO</strong></div><div class="pill">POWER <strong id="powerPercent">12%</strong></div></div>
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+ <div class="panel"><small>SCORE</small><strong id="score">0</strong></div>
+ <div class="panel"><small>LEVEL</small><strong id="level">1</strong></div>
+ <div class="panel"><small>ARROWS</small><strong id="arrows">20</strong></div>
 </div>
 
-<div id="intro"><div class="intro-card">
-<div class="logo">✦</div><h1>EL<span>EMENTAL</span></h1>
-<p>Four elements. Two hands. One world to control.<br>Use real hand gestures to gather energy and unleash spectacular elemental effects.</p>
-<div class="features"><span>🔥 FIRE</span><span>❄️ ICE</span><span>⚡ LIGHTNING</span><span>💧 WATER</span><span>✦ HAND TRACKING</span></div>
-<button class="start" id="launch">ENTER THE ELEMENTAL WORLD</button>
-<div class="small">Best experienced in Chrome on a laptop with a webcam · Internet required</div>
-</div></div>
+<div id="help">
+ <b>HAND CONTROLS</b><br>
+ Move index finger: Aim<br>
+ Pinch thumb + index: Charge<br>
+ Release pinch: Shoot
+</div>
 
-<script type="module">
-import {FilesetResolver,HandLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-const $=id=>document.getElementById(id);
-const video=$("video"),canvas=$("fx"),ctx=canvas.getContext("2d"),stage=$("stage");
-let landmarker,stream,running=false,lastVideoTime=-1,lastDetect=0;
-let hands=[],particles=[],bolts=[],ripples=[],active="fire",charge=0,lastBothDistance=null,lastBurst=0;
-let pointer={x:innerWidth/2,y:innerHeight/2,visible:false,pinch:false};
-const themes={
-fire:{name:"FIRE",icon:"🔥",color:"#ff783d",rgb:[255,112,54],glow:"rgba(255,105,50,.35)"},
-ice:{name:"ICE",icon:"❄️",color:"#78dfff",rgb:[115,220,255],glow:"rgba(90,210,255,.36)"},
-lightning:{name:"LIGHTNING",icon:"⚡",color:"#b18aff",rgb:[177,130,255],glow:"rgba(160,110,255,.4)"},
-water:{name:"WATER",icon:"💧",color:"#42d8ff",rgb:[55,205,255],glow:"rgba(45,190,255,.36)"}
-};
-function setElement(el){
-active=el;const t=themes[el];
-stage.style.setProperty("--ec",t.color);stage.style.setProperty("--glow",t.glow);
-$("elementName").textContent=t.name;$("coreIcon").textContent=t.icon;
-document.querySelectorAll(".element").forEach(b=>b.classList.toggle("active",b.dataset.el===el));
+<div id="charge"><div id="chargebar"></div></div>
+
+<video id="camera" autoplay playsinline muted></video>
+
+<div id="screen">
+ <div class="box">
+  <h1 id="heading">AIR ARCHER</h1>
+  <p id="description">
+   Control your invisible bow with your hand.<br>
+   Aim, charge and hit the glowing targets!
+  </p>
+  <button id="start">START GAME</button>
+  <p id="status">Camera not started</p>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d",{alpha:false});
+const video=document.getElementById("camera");
+
+const scoreEl=document.getElementById("score");
+const levelEl=document.getElementById("level");
+const arrowsEl=document.getElementById("arrows");
+const chargeBar=document.getElementById("chargebar");
+const screen=document.getElementById("screen");
+const statusEl=document.getElementById("status");
+
+let W=innerWidth,H=innerHeight;
+let dpr=Math.min(devicePixelRatio||1,1.25);
+
+function resize(){
+ W=innerWidth;H=innerHeight;
+ dpr=Math.min(devicePixelRatio||1,1.25);
+ canvas.width=Math.round(W*dpr);
+ canvas.height=Math.round(H*dpr);
+ canvas.style.width=W+"px";
+ canvas.style.height=H+"px";
+ ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-document.querySelectorAll(".element").forEach(b=>b.addEventListener("click",()=>setElement(b.dataset.el)));
-function resize(){const dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener("resize",resize);resize();
-function point(lm){return{x:(1-lm.x)*innerWidth,y:lm.y*innerHeight}}
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function isPinch(lm){return Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)<.055}
-function spawn(x,y,n=5,power=1){
-const t=themes[active];
-for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(Math.random()*2.8+.6)*power;
-particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:35+Math.random()*45,max:80,size:2+Math.random()*5,color:t.rgb,el:active,seed:Math.random()*10})}
-if(particles.length>850)particles.splice(0,particles.length-850);
+addEventListener("resize",resize);
+resize();
+
+let score=0,level=1,arrows=20;
+let running=false,started=false;
+let handFound=false,pinching=false,previousPinch=false;
+let aimX=.65,aimY=.5,charge=0;
+let targets=[],shots=[],particles=[];
+let lastShot=0,lastHandFrame=0;
+let cameraStream=null,handModel=null;
+let animationId=0;
+
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
+function updateHUD(){
+ scoreEl.textContent=score;
+ levelEl.textContent=level;
+ arrowsEl.textContent=arrows;
 }
-function burst(x,y,strength=1){
-const t=themes[active];
-for(let i=0;i<95;i++){const a=Math.random()*Math.PI*2,s=(2+Math.random()*8)*strength;
-particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:45+Math.random()*45,max:90,size:2+Math.random()*7,color:t.rgb,el:active,seed:Math.random()*10})}
-if(active==="lightning")for(let i=0;i<5;i++)bolts.push({x,y,tx:x+(Math.random()-.5)*innerWidth*.5,ty:y+(Math.random()-.5)*innerHeight*.5,life:12});
-if(active==="water")ripples.push({x,y,r:5,life:55});
-showToast("POWER RELEASED");
+
+function createTargets(){
+ targets=[];
+ const count=Math.min(3+level,7);
+ for(let i=0;i<count;i++){
+  targets.push({
+   x:W*.38+Math.random()*W*.5,
+   y:100+Math.random()*Math.max(100,H-210),
+   r:Math.max(20,32-level),
+   vx:(Math.random()-.5)*(1+level*.22),
+   vy:(Math.random()-.5)*(1+level*.22),
+   alive:true
+  });
+ }
 }
-function showToast(txt){const e=$("toast");if(!e)return;e.textContent=txt;e.classList.remove("show");void e.offsetWidth;e.classList.add("show")}
-function updateHands(results){
-hands=[];const lists=results?.landmarks||[];
-for(const lm of lists){const p=point(lm[8]);hands.push({lm,p,pinch:isPinch(lm)})}
-$("handCount").textContent=hands.length+" / 2";
-if(!hands.length){$("gesture").textContent="SEARCHING";pointer.visible=false;lastBothDistance=null;return}
-const h=hands[0];pointer={...h.p,visible:true,pinch:h.pinch};
-if(hands.length>=2){
-const a=hands[0],b=hands[1],d=dist(a.p,b.p),both=a.pinch&&b.pinch;
-if(both){
-$("gesture").textContent="DUAL CHARGE";charge=Math.min(100,charge+1.4);
-if(lastBothDistance!==null&&d-lastBothDistance>8&&performance.now()-lastBurst>700){
-burst((a.p.x+b.p.x)/2,(a.p.y+b.p.y)/2,1.1);charge=Math.max(10,charge-35);lastBurst=performance.now()
+
+function startGame(){
+ score=0;level=1;arrows=20;
+ shots=[];particles=[];
+ createTargets();
+ updateHUD();
+ running=true;
+ screen.style.display="none";
+ charge=0;
+ chargeBar.style.width="0%";
 }
-lastBothDistance=d;
-}else{$("gesture").textContent=a.pinch||b.pinch?"SINGLE CHARGE":"TWO-HAND FLOW";lastBothDistance=null;if(a.pinch||b.pinch)charge=Math.min(100,charge+.45);else charge=Math.max(0,charge-.25)}
-}else{
-lastBothDistance=null;
-if(h.pinch){$("gesture").textContent="CHARGING";charge=Math.min(100,charge+.7)}
-else{$("gesture").textContent="MOVING";charge=Math.max(0,charge-.2)}
+
+function endGame(){
+ running=false;
+ screen.style.display="flex";
+ document.getElementById("heading").textContent="GAME OVER";
+ document.getElementById("description").innerHTML=
+  "Final score: <b>"+score+"</b><br>Level reached: "+level;
+ document.getElementById("start").textContent="PLAY AGAIN";
 }
-if(pointer.visible&&Math.random()<.8)spawn(pointer.x,pointer.y,h.pinch?4:2,h.pinch?1.2:.55);
-$("powerPercent").textContent=Math.round(charge)+"%";
-$("powerLabel").textContent=charge>70?"OVERLOAD":charge>25?"CHARGING":"STABLE";
-$("core").style.transform=`translate(-50%,-50%) scale(${1+charge/500})`;
+
+function shoot(){
+ if(!running||arrows<=0||performance.now()-lastShot<300)return;
+ lastShot=performance.now();
+
+ const sx=W*.13,sy=H*.65;
+ const tx=aimX*W,ty=aimY*H;
+ const dx=tx-sx,dy=ty-sy;
+ const length=Math.hypot(dx,dy)||1;
+ const power=.8+charge*.7;
+
+ shots.push({
+  x:sx,y:sy,
+  vx:dx/length*12*power,
+  vy:dy/length*12*power,
+  life:110
+ });
+
+ arrows--;
+ charge=0;
+ updateHUD();
 }
-function drawHandPointers(){
-if(!pointer.visible)return;const t=themes[active];
-ctx.save();ctx.beginPath();ctx.arc(pointer.x,pointer.y,pointer.pinch?17:9,0,Math.PI*2);
-ctx.strokeStyle=t.color;ctx.lineWidth=2;ctx.shadowBlur=20;ctx.shadowColor=t.color;ctx.stroke();
-ctx.beginPath();ctx.arc(pointer.x,pointer.y,3,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.restore();
-if(hands.length>1){const a=hands[0].p,b=hands[1].p;ctx.save();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=t.color+"66";ctx.setLineDash([5,9]);ctx.stroke();ctx.restore()}
+
+function burst(x,y){
+ for(let i=0;i<8;i++){
+  const a=Math.random()*Math.PI*2;
+  const s=1+Math.random()*3;
+  particles.push({
+   x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+   life:22
+  });
+ }
 }
-function drawParticles(){
-for(let i=particles.length-1;i>=0;i--){
-const p=particles[i];p.life--;if(p.life<=0){particles.splice(i,1);continue}
-const fade=p.life/p.max;
-if(p.el==="fire"){p.vy-=.035;p.vx*=.99}
-else if(p.el==="ice")p.vy+=.015;
-else if(p.el==="water"){p.vy+=.035;p.vx+=Math.sin(p.life*.08+p.seed)*.035}
-else if(p.el==="lightning"){p.vx*=.97;p.vy*=.97}
-p.x+=p.vx;p.y+=p.vy;
-const [r,g,b]=p.color;ctx.beginPath();ctx.fillStyle=`rgba(${r},${g},${b},${Math.max(0,fade*.8)})`;
-ctx.shadowBlur=p.size*4;ctx.shadowColor=`rgb(${r},${g},${b})`;
-let size=p.size*(.3+fade*.7);
-if(p.el==="ice"){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.seed+p.life*.04);ctx.fillRect(-size/2,-size/2,size,size*2);ctx.restore()}
-else{ctx.arc(p.x,p.y,size,0,Math.PI*2);ctx.fill()}
+
+function drawBackground(){
+ ctx.fillStyle="#080e20";
+ ctx.fillRect(0,0,W,H);
+
+ // Small, static stars
+ ctx.fillStyle="#526c91";
+ for(let i=0;i<45;i++){
+  const x=(i*137)%W;
+  const y=(i*83)%H;
+  ctx.fillRect(x,y,2,2);
+ }
 }
-ctx.shadowBlur=0;
+
+function drawTarget(t){
+ ctx.save();
+ ctx.fillStyle="#ffcf54";
+ ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ff735f";
+ ctx.beginPath();ctx.arc(t.x,t.y,t.r*.68,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#fff";
+ ctx.beginPath();ctx.arc(t.x,t.y,t.r*.36,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ff4e5e";
+ ctx.beginPath();ctx.arc(t.x,t.y,t.r*.14,0,Math.PI*2);ctx.fill();
+ ctx.restore();
 }
-function drawSpecial(){
-for(let i=bolts.length-1;i>=0;i--){
-let b=bolts[i];b.life--;if(b.life<=0){bolts.splice(i,1);continue}
-ctx.save();ctx.strokeStyle="#d7c5ff";ctx.lineWidth=2.5;ctx.shadowBlur=22;ctx.shadowColor="#a879ff";ctx.beginPath();ctx.moveTo(b.x,b.y);
-for(let j=1;j<=9;j++){const q=j/9;ctx.lineTo(b.x+(b.tx-b.x)*q+(Math.random()-.5)*25,b.y+(b.ty-b.y)*q+(Math.random()-.5)*25)}
-ctx.stroke();ctx.restore();
+
+function drawBow(){
+ const x=W*.13,y=H*.65;
+ ctx.strokeStyle="#c88d57";
+ ctx.lineWidth=7;
+ ctx.beginPath();
+ ctx.arc(x-10,y,65,-Math.PI/2,Math.PI/2);
+ ctx.stroke();
+
+ ctx.strokeStyle="#eee0c5";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(x-10,y-65);
+ ctx.lineTo(x+5,y);
+ ctx.lineTo(x-10,y+65);
+ ctx.stroke();
 }
-for(let i=ripples.length-1;i>=0;i--){let r=ripples[i];r.life--;r.r+=2.4;if(r.life<=0){ripples.splice(i,1);continue}
-ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.strokeStyle=`rgba(70,210,255,${r.life/65})`;ctx.lineWidth=2;ctx.shadowBlur=16;ctx.shadowColor="#42d8ff";ctx.stroke()}
-ctx.shadowBlur=0;
+
+function drawArrow(s){
+ const angle=Math.atan2(s.vy,s.vx);
+ ctx.save();
+ ctx.translate(s.x,s.y);
+ ctx.rotate(angle);
+ ctx.strokeStyle="#fff0c8";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(-19,0);ctx.lineTo(18,0);ctx.stroke();
+ ctx.fillStyle="#55ddff";
+ ctx.beginPath();
+ ctx.moveTo(23,0);ctx.lineTo(11,-5);ctx.lineTo(11,5);
+ ctx.fill();
+ ctx.restore();
 }
-function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);drawSpecial();drawParticles();drawHandPointers();requestAnimationFrame(animate)}
-animate();
+
+function update(){
+ if(!running)return;
+
+ for(const t of targets){
+  if(!t.alive)continue;
+  t.x+=t.vx;t.y+=t.vy;
+
+  if(t.x<t.r+W*.28||t.x>W-t.r)t.vx*=-1;
+  if(t.y<t.r+70||t.y>H-t.r-10)t.vy*=-1;
+ }
+
+ for(let i=shots.length-1;i>=0;i--){
+  const s=shots[i];
+  s.x+=s.vx;s.y+=s.vy;s.life--;
+
+  let hit=false;
+  for(const t of targets){
+   if(!t.alive)continue;
+   if(Math.hypot(s.x-t.x,s.y-t.y)<t.r+7){
+    t.alive=false;
+    score+=10;
+    burst(t.x,t.y);
+    hit=true;
+    updateHUD();
+    break;
+   }
+  }
+  if(hit||s.life<=0||s.x>W||s.y<0||s.y>H){
+   shots.splice(i,1);
+  }
+ }
+
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.x+=p.vx;p.y+=p.vy;p.life--;
+  if(p.life<=0)particles.splice(i,1);
+ }
+
+ if(targets.every(t=>!t.alive)){
+  level++;
+  arrows+=10;
+  createTargets();
+  updateHUD();
+ }
+
+ if(arrows<=0&&shots.length===0)endGame();
+}
+
+function draw(){
+ drawBackground();
+
+ if(running){
+  targets.forEach(t=>{if(t.alive)drawTarget(t)});
+  shots.forEach(drawArrow);
+
+  for(const p of particles){
+   ctx.globalAlpha=p.life/22;
+   ctx.fillStyle="#ffd45d";
+   ctx.fillRect(p.x,p.y,4,4);
+  }
+  ctx.globalAlpha=1;
+
+  drawBow();
+
+  if(handFound){
+   const x=aimX*W,y=aimY*H;
+   ctx.strokeStyle=pinching?"#ffd45d":"#5ceaff";
+   ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();
+   ctx.moveTo(x-23,y);ctx.lineTo(x+23,y);
+   ctx.moveTo(x,y-23);ctx.lineTo(x,y+23);
+   ctx.stroke();
+  }
+ }
+}
+
+let lastRender=0;
+function loop(now){
+ animationId=requestAnimationFrame(loop);
+ if(now-lastRender<16)return;
+ lastRender=now;
+ update();
+ draw();
+}
+
+animationId=requestAnimationFrame(loop);
+
+// Lightweight hand tracking
+async function setupHands(){
+ handModel=new Hands({
+  locateFile:file=>
+   "https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+file
+ });
+
+ handModel.setOptions({
+  maxNumHands:1,
+  modelComplexity:0,
+  selfieMode:false,
+  minDetectionConfidence:.6,
+  minTrackingConfidence:.55
+ });
+
+ handModel.onResults(results=>{
+  const list=results.multiHandLandmarks;
+
+  if(!list||!list.length){
+   handFound=false;
+   pinching=false;
+   previousPinch=false;
+   return;
+  }
+
+  const p=list[0];
+  handFound=true;
+
+  // Mirror horizontal position for natural movement
+  const newX=1-p[8].x;
+  const newY=p[8].y;
+
+  // Smooth the pointer to reduce shaking
+  aimX+=(newX-aimX)*.35;
+  aimY+=(newY-aimY)*.35;
+
+  const dx=p[4].x-p[8].x;
+  const dy=p[4].y-p[8].y;
+  const distance=Math.hypot(dx,dy);
+
+  pinching=distance<.055;
+
+  if(pinching){
+   charge=Math.min(1,charge+.045);
+  }
+
+  if(!pinching&&previousPinch){
+   shoot();
+  }
+
+  previousPinch=pinching;
+  chargeBar.style.width=(charge*100)+"%";
+ });
+
+}
+
 async function startCamera(){
-const btn=$("startBtn");if(btn){btn.disabled=true;btn.textContent="LOADING..."}
-$("camHint").textContent="Loading hand-tracking model. Please wait.";
-try{
-const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-landmarker=await HandLandmarker.createFromOptions(vision,{
-baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},
-runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.5,minTrackingConfidence:.5
+ if(started)return true;
+ if(!navigator.mediaDevices?.getUserMedia){
+  statusEl.textContent="Open this page using HTTPS or localhost.";
+  return false;
+ }
+
+ try{
+  statusEl.textContent="Loading hand tracking...";
+  await setupHands();
+
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{
+    facingMode:"user",
+    width:{ideal:480},
+    height:{ideal:360},
+    frameRate:{ideal:20,max:24}
+   }
+  });
+
+  video.srcObject=cameraStream;
+  await video.play();
+
+  started=true;
+  statusEl.textContent="Camera connected!";
+  trackHands();
+  return true;
+
+ }catch(error){
+  statusEl.textContent="Camera error: "+error.message;
+  return false;
+ }
+}
+
+let tracking=false;
+async function trackHands(){
+ if(tracking)return;
+ tracking=true;
+
+ while(started){
+  if(document.hidden||video.readyState<2){
+   await new Promise(r=>setTimeout(r,200));
+   continue;
+  }
+
+  const now=performance.now();
+  if(now-lastHandFrame>=66){
+   lastHandFrame=now;
+   try{
+    await handModel.send({image:video});
+   }catch(e){}
+  }
+
+  await new Promise(r=>setTimeout(r,10));
+ }
+ tracking=false;
+}
+
+document.getElementById("start").addEventListener("click",async()=>{
+ const ok=await startCamera();
+ if(ok)startGame();
 });
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
-video.srcObject=stream;await video.play();running=true;
-$("statusDot").classList.add("live");$("statusText").textContent="CAMERA ONLINE";
-if(btn)btn.textContent="CAMERA ACTIVE";
-$("camHint").textContent="Move your hands in view. Try the two-hand charge and release gesture.";
-requestAnimationFrame(detectLoop);
-}catch(err){
-console.error(err);if(btn){btn.disabled=false;btn.textContent="RETRY CAMERA"}
-$("camHint").textContent="Could not start. Check camera permission, use HTTPS, and close other camera apps. "+(err.message||"");
-$("statusText").textContent="CAMERA UNAVAILABLE";
-}
-}
-function detectLoop(now){
-if(!running)return;
-if(video.readyState>=2&&now-lastDetect>45&&video.currentTime!==lastVideoTime){
-lastDetect=now;lastVideoTime=video.currentTime;
-try{updateHands(landmarker.detectForVideo(video,now))}catch(e){console.warn(e)}
-}
-requestAnimationFrame(detectLoop);
-}
-$("startBtn").addEventListener("click",startCamera);
-$("launch").addEventListener("click",()=>{$("intro").style.display="none";startCamera()});
-window.addEventListener("beforeunload",()=>{running=false;if(stream)stream.getTracks().forEach(t=>t.stop())});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  handFound=false;
+ }
+});
+
 </script>
 </body>
 </html>
